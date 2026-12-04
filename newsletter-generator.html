@@ -93,6 +93,41 @@
       gap: 14px;
     }
 
+    /* API Key Banner */
+    .api-config-box {
+      background: rgba(255, 233, 79, 0.08);
+      border: 1px solid rgba(255, 233, 79, 0.4);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .api-config-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .api-config-box input {
+      width: 100%;
+      padding: 7px 10px;
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      color: #fff;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .api-config-box input:focus {
+      border-color: var(--primary);
+    }
+
     /* Draggable Section Card */
     .section-card {
       background: var(--bg-card);
@@ -219,6 +254,43 @@
     .form-group select:focus,
     .form-group textarea:focus { border-color: var(--primary); }
     .form-group textarea { resize: vertical; min-height: 65px; }
+
+    /* Image Upload Dropzone & Fallback UI */
+    .image-dropzone {
+      border: 2px dashed var(--border-color);
+      border-radius: 6px;
+      padding: 14px 10px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.85);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .image-dropzone:hover, .image-dropzone.dragover {
+      border-color: var(--primary);
+      background: rgba(255, 233, 79, 0.08);
+    }
+
+    .image-dropzone-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .image-dropzone-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .upload-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      min-height: 16px;
+    }
 
     .speaker-card, .link-item-row {
       border: 1px solid var(--border-color);
@@ -365,6 +437,9 @@
   </div>
 
   <script>
+    // Optional: Hardcode your ImgBB API key here so team members never have to enter it
+    const DEFAULT_IMGBB_API_KEY = '15f11884df1bc13f29069a543cfb8fe8';
+
     // Ordered List of Sections in the Newsletter
     let activeSections = [
       { id: 'townhall', type: 'townhall', title: 'Header & Town Hall' },
@@ -382,48 +457,28 @@
 
     // Town Hall Section State
     let townHallData = {
-      image: 'https://prosperxo.com/assets/graphics/events/prosperxo-event-260708-1080x1440.jpeg',
-      lumaLink: 'https://luma.com/ju3d23tb',
-      date: 'July 8, 2026',
-      location: 'Capital Factory in Austin, TX • ACL Room, 16th floor',
-      sentences: [
-        "The music industry often celebrates breakthroughs, viral moments, and success stories; but what does it actually take to build a sustainable career over the long term?",
-        "Join Prosper XO for an evening exploring artist development, community, career sustainability, building a business, and the support systems that help artists grow, evolve, and thrive.",
-        "From artist management and record labels to nonprofit support and community infrastructure, we'll discuss the realities of building a lasting career in music, the challenges artists face along the way, and what it takes to create an ecosystem where artists can succeed not just for a moment; but for a lifetime."
-      ],
+      image: '',
+      lumaLink: '',
+      date: '',
+      location: '',
+      sentences: ['', '', ''],
       speakers: [
-        {
-          name: 'Justin Weems',
-          title: 'Founder, FSG | FSG Records',
-          img: 'https://prosperxo.com/assets/graphics/events/speaker-pics/justin-weems.jpeg',
-          description: ''
-        },
-        {
-          name: 'Aaron McDonnell',
-          title: 'Co-Owner, FSG Records | Artist',
-          img: 'https://prosperxo.com/assets/graphics/events/speaker-pics/arron-mcdonnel.jpg',
-          description: ''
-        },
-        {
-          name: 'Jazz Mills',
-          title: 'CEO, Free Lunch | Artist Manager | Artist',
-          img: 'https://prosperxo.com/assets/graphics/events/speaker-pics/jazz-mills.JPG',
-          description: ''
-        }
+        { name: '', title: '', img: '', description: '' },
+        { name: '', title: '', img: '', description: '' },
+        { name: '', title: '', img: '', description: '' }
       ],
-      rsvpLink: 'https://luma.com/ju3d23tb'
+      rsvpLink: ''
     };
 
     // Resource of the Month State
     let resourceOfMonth = {
-      orgName: 'Conspirare',
-      imgUrl: 'https://prosperxo.com/assets/newsletter-preview/ProsperXO-Socia-ResourceofMonth-conspirare.jpg',
-      description: 'Conspirare is a GRAMMY®-winning choir and nonprofit performing arts and music education organization that believes in the power of music to change lives, inspire peace, and foster belonging.',
-      linkUrl: 'https://conspirare.org/'
+      orgName: '',
+      imgUrl: '',
+      description: '',
+      linkUrl: ''
     };
 
     // Standard Section Content States
-
     let atxMusiciansData = {
       title: 'AUSTIN TEXAS MUSICIANS',
       imgUrl: 'https://prosperxo.com/assets/newsletter-preview/July+ATXM+Event+Cover.jpg',
@@ -434,11 +489,11 @@
     };
 
     let talaData = {
-      title: 'TALA',
+      title: '',
       subtitle: 'Texas Accountants and Lawyers for the Arts',
-      imgUrl: 'https://prosperxo.com/assets/newsletter-preview/tala_profile.jpg',
-      text: 'Matching Texas artists and arts nonprofits with pro bono professional assistance since 1979.<br><br>Texas Accountants and Lawyers for the Arts believes that all creatives — regardless of income or background — deserve access to the business knowledge and advice necessary to grow a career in the arts. Our programs are designed to help participants apply sound business practices to protect intellectual property, advance careers, and develop income.',
-      youtubeUrl: 'https://www.youtube.com/@talaoffice',
+      imgUrl: '',
+      text: '',
+      youtubeUrl: '',
       aboutText: 'TALA offers free legal and accounting services to artists, craftspeople, and arts-centered nonprofit organizations from all creative disciplines, including visual arts, music, film and television, new media, writing and journalism, fashion design, theater, dance, and performing arts.'
     };
 
@@ -462,13 +517,13 @@
     let artistVoicesWall = {
       bgColor: '#010101',
       textColor: '#ffffff',
-      imgUrl: 'https://prosperxo.com/assets/artist-voices/ProsperXO-Social-ArtistVoices-2_1.jpg'
+      imgUrl: ''
     };
 
     let fuelForJourney = {
       textLines: [],
-      quote: '“We should consider every day lost on which we have not danced at least once.”',
-      quoteAuthor: 'Friedrich Wilhelm Nietzsche'
+      quote: '',
+      quoteAuthor: ''
     };
 
     let customSectionsData = {};
@@ -478,9 +533,64 @@
       updatePreview();
     };
 
+    function getImgBBApiKey() {
+      return localStorage.getItem('prosperxo_imgbb_key') || DEFAULT_IMGBB_API_KEY;
+    }
+
+    function setImgBBApiKey(val) {
+      localStorage.setItem('prosperxo_imgbb_key', val.trim());
+    }
+
+    // Direct ImgBB Upload Function
+    async function uploadImageToImgBB(file, statusEl, textInputEl, onSuccess) {
+      const apiKey = getImgBBApiKey();
+      if (!apiKey) {
+        statusEl.style.color = '#f87171';
+        statusEl.innerText = '⚠️ Please enter your ImgBB API Key at the top of the sidebar first.';
+        const apiInput = document.getElementById('imgbb-api-key-input');
+        if (apiInput) apiInput.focus();
+        return;
+      }
+
+      if (!file || !file.type.startsWith('image/')) {
+        statusEl.style.color = '#f87171';
+        statusEl.innerText = '⚠️ Please select a valid image file (JPG, PNG, GIF, WEBP).';
+        return;
+      }
+
+      statusEl.style.color = '#ffe94f';
+      statusEl.innerText = '⏳ Uploading image to ImgBB...';
+
+      const formData = new FormData();
+      formData.append('image', file);
+
+      try {
+        const response = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await response.json();
+
+        if (data.success && data.data && data.data.url) {
+          const hostedUrl = data.data.url;
+          textInputEl.value = hostedUrl;
+          statusEl.style.color = '#4ade80';
+          statusEl.innerText = '✅ Uploaded & linked!';
+          onSuccess(hostedUrl);
+        } else {
+          throw new Error(data.error ? data.error.message : 'Upload failed');
+        }
+      } catch (err) {
+        statusEl.style.color = '#f87171';
+        statusEl.innerText = `❌ Upload error: ${err.message}`;
+      }
+    }
+
     function buildControlsForm() {
       const formContainer = document.getElementById('form-controls');
       formContainer.innerHTML = '';
+
+
 
       const topAddBtn = document.createElement('button');
       topAddBtn.className = 'btn btn-add-section';
@@ -496,7 +606,7 @@
         card.setAttribute('draggable', 'true');
 
         card.addEventListener('dragstart', (e) => {
-          if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(e.target.tagName)) {
+          if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(e.target.tagName) || e.target.closest('.image-dropzone')) {
             e.preventDefault();
             return;
           }
@@ -507,6 +617,7 @@
         });
 
         card.addEventListener('dragover', (e) => {
+          if (e.dataTransfer.types && e.dataTransfer.types.includes('Files')) return;
           e.preventDefault();
           card.classList.add('drag-over');
         });
@@ -516,6 +627,7 @@
         });
 
         card.addEventListener('drop', (e) => {
+          if (e.dataTransfer.types && e.dataTransfer.types.includes('Files')) return;
           e.preventDefault();
           card.classList.remove('drag-over');
           const targetIndex = idx;
@@ -567,18 +679,18 @@
         };
         headerActions.appendChild(downBtn);
 
-        if (sec.type === 'custom' || sec.type === 'sims' || sec.type === 'haam') {
-          const removeBtn = document.createElement('button');
-          removeBtn.className = 'btn-icon';
-          removeBtn.title = 'Remove Section';
-          removeBtn.style.color = '#ef4444';
-          removeBtn.innerText = '✕';
-          removeBtn.onclick = (e) => {
-            e.stopPropagation();
-            removeSection(idx);
-          };
-          headerActions.appendChild(removeBtn);
-        }
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'btn-icon';
+        removeBtn.title = 'Delete Section';
+        removeBtn.style.color = '#ef4444';
+        removeBtn.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+        removeBtn.style.fontWeight = '700';
+        removeBtn.innerText = '✕';
+        removeBtn.onclick = (e) => {
+          e.stopPropagation();
+          removeSection(idx);
+        };
+        headerActions.appendChild(removeBtn);
 
         const isCollapsed = !!collapsedMap[sec.id];
         const toggleBtn = document.createElement('button');
@@ -610,42 +722,42 @@
       bottomAddBtn.onclick = () => addNewCustomSection();
       formContainer.appendChild(bottomAddBtn);
 
-      const hasSIMS = activeSections.some(s => s.type === 'sims');
-      const hasHAAM = activeSections.some(s => s.type === 'haam');
+      const standardSectionsList = [
+        { id: 'townhall', type: 'townhall', title: 'Header & Town Hall' },
+        { id: 'resource_month', type: 'resource_month', title: 'Resource of the Month' },
+        { id: 'atx_musicians', type: 'atx_musicians', title: 'ATX Musicians' },
+        { id: 'tala', type: 'tala', title: 'TALA' },
+        { id: 'sims', type: 'sims', title: 'SIMS Foundation' },
+        { id: 'haam', type: 'haam', title: 'HAAM' },
+        { id: 'artist_voices', type: 'artist_voices', title: 'Artist Voices Wall' },
+        { id: 'fuel_journey', type: 'fuel_journey', title: 'Fuel for the Journey' }
+      ];
 
-      if (!hasSIMS || !hasHAAM) {
+      const missingStandard = standardSectionsList.filter(
+        std => !activeSections.some(s => s.type === std.type)
+      );
+
+      if (missingStandard.length > 0) {
         const restoreBox = document.createElement('div');
         restoreBox.className = 'form-group';
         restoreBox.style.marginTop = '10px';
 
         const label = document.createElement('label');
-        label.innerText = 'Restore Removed Standard Sections';
+        label.innerText = 'Restore Removed Sections';
         restoreBox.appendChild(label);
 
-        if (!hasSIMS) {
-          const addSimsBtn = document.createElement('button');
-          addSimsBtn.className = 'btn btn-secondary';
-          addSimsBtn.style.marginBottom = '6px';
-          addSimsBtn.innerText = '➕ Add SIMS Foundation Section';
-          addSimsBtn.onclick = () => {
-            activeSections.push({ id: 'sims', type: 'sims', title: 'SIMS Foundation' });
+        missingStandard.forEach((std) => {
+          const restoreBtn = document.createElement('button');
+          restoreBtn.className = 'btn btn-secondary';
+          restoreBtn.style.marginBottom = '6px';
+          restoreBtn.innerText = `➕ Add ${std.title}`;
+          restoreBtn.onclick = () => {
+            activeSections.push({ id: std.id, type: std.type, title: std.title });
             buildControlsForm();
             updatePreview();
           };
-          restoreBox.appendChild(addSimsBtn);
-        }
-
-        if (!hasHAAM) {
-          const addHaamBtn = document.createElement('button');
-          addHaamBtn.className = 'btn btn-secondary';
-          addHaamBtn.innerText = '➕ Add HAAM Section';
-          addHaamBtn.onclick = () => {
-            activeSections.push({ id: 'haam', type: 'haam', title: 'HAAM' });
-            buildControlsForm();
-            updatePreview();
-          };
-          restoreBox.appendChild(addHaamBtn);
-        }
+          restoreBox.appendChild(restoreBtn);
+        });
 
         formContainer.appendChild(restoreBox);
       }
@@ -673,11 +785,11 @@
     function addNewCustomSection() {
       const newId = 'custom_' + Date.now();
       customSectionsData[newId] = {
-        title: 'New Section',
+        title: '',
         bgColor: '#1d00c2',
         textColor: '#ffffff',
         img: '',
-        text: 'Enter description text here.',
+        text: '',
         links: []
       };
       activeSections.push({ id: newId, type: 'custom', title: 'Custom Section' });
@@ -685,9 +797,87 @@
       updatePreview();
     }
 
+    // Combined Drag & Drop File Uploader + Fallback URL Input
+    function createImageUploadGroup(container, id, labelText, initialVal, onChange) {
+      const group = document.createElement('div');
+      group.className = 'form-group';
+
+      const label = document.createElement('label');
+      label.innerText = labelText;
+      group.appendChild(label);
+
+      // Hidden file picker
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*';
+      fileInput.style.display = 'none';
+
+      // Drag & Drop Zone
+      const dropzone = document.createElement('div');
+      dropzone.className = 'image-dropzone';
+      dropzone.innerHTML = `
+        <span class="image-dropzone-text">📁 Click to Upload or Drag &amp; Drop Image</span>
+        <span class="image-dropzone-sub">Uploads directly to ImgBB &amp; generates email-ready URL</span>
+      `;
+
+      // Status message
+      const statusEl = document.createElement('div');
+      statusEl.className = 'upload-status';
+
+      // Fallback / Hosted URL Text Input
+      const urlInput = document.createElement('input');
+      urlInput.type = 'text';
+      urlInput.id = id;
+      urlInput.placeholder = 'Or paste an existing image URL (https://...)';
+      urlInput.value = initialVal || '';
+
+      urlInput.addEventListener('input', (e) => {
+        statusEl.innerText = '';
+        onChange(e.target.value);
+      });
+
+      // Click to trigger file dialog
+      dropzone.addEventListener('click', () => fileInput.click());
+
+      // File selected via dialog
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          uploadImageToImgBB(e.target.files[0], statusEl, urlInput, onChange);
+        }
+      });
+
+      // Drag & Drop file handlers
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add('dragover');
+      });
+
+      dropzone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove('dragover');
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          uploadImageToImgBB(e.dataTransfer.files[0], statusEl, urlInput, onChange);
+        }
+      });
+
+      group.appendChild(fileInput);
+      group.appendChild(dropzone);
+      group.appendChild(statusEl);
+      group.appendChild(urlInput);
+      container.appendChild(group);
+    }
+
     function renderSectionInputs(container, sec, displayTitle) {
       if (sec.type === 'townhall') {
-        createTextInputGroup(container, 'th-img', 'Town Hall Image Link', townHallData.image, (val) => {
+        createImageUploadGroup(container, 'th-img', 'Town Hall Flyer Image', townHallData.image, (val) => {
           townHallData.image = val;
           updatePreview();
         });
@@ -783,8 +973,8 @@
           const count = parseInt(e.target.value, 10);
           while (townHallData.speakers.length < count) {
             townHallData.speakers.push({
-              name: `Speaker ${townHallData.speakers.length + 1}`,
-              title: 'Title / Role',
+              name: '',
+              title: '',
               img: '',
               description: ''
             });
@@ -811,7 +1001,7 @@
             spk.title = val;
             updatePreview();
           });
-          createTextInputGroup(card, `spk-img-${sIdx}`, 'Image Link', spk.img, (val) => {
+          createImageUploadGroup(card, `spk-img-${sIdx}`, 'Speaker Photo', spk.img, (val) => {
             spk.img = val;
             updatePreview();
           });
@@ -833,7 +1023,7 @@
           resourceOfMonth.orgName = val;
           updatePreview();
         });
-        createTextInputGroup(container, 'res-img', 'Image File URL', resourceOfMonth.imgUrl, (val) => {
+        createImageUploadGroup(container, 'res-img', 'Resource Banner Image', resourceOfMonth.imgUrl, (val) => {
           resourceOfMonth.imgUrl = val;
           updatePreview();
         });
@@ -846,26 +1036,9 @@
           updatePreview();
         });
 
-
       } else if (sec.type === 'atx_musicians') {
-        createTextInputGroup(container, 'atx-title', 'Title', atxMusiciansData.title, (val) => {
-          atxMusiciansData.title = val;
-          updatePreview();
-        });
-        createTextInputGroup(container, 'atx-img', 'Image URL', atxMusiciansData.imgUrl, (val) => {
+        createImageUploadGroup(container, 'atx-img', 'Event Cover Image', atxMusiciansData.imgUrl, (val) => {
           atxMusiciansData.imgUrl = val;
-          updatePreview();
-        });
-        createTextInputGroup(container, 'atx-date', 'Date & Info', atxMusiciansData.date, (val) => {
-          atxMusiciansData.date = val;
-          updatePreview();
-        });
-        createTextInputGroup(container, 'atx-text', 'Description', atxMusiciansData.text, (val) => {
-          atxMusiciansData.text = val;
-          updatePreview();
-        });
-        createTextInputGroup(container, 'atx-link', 'RSVP Link', atxMusiciansData.linkUrl, (val) => {
-          atxMusiciansData.linkUrl = val;
           updatePreview();
         });
 
@@ -874,7 +1047,7 @@
           talaData.title = val;
           updatePreview();
         });
-        createTextInputGroup(container, 'tala-img', 'Image URL', talaData.imgUrl, (val) => {
+        createImageUploadGroup(container, 'tala-img', 'TALA Image', talaData.imgUrl, (val) => {
           talaData.imgUrl = val;
           updatePreview();
         });
@@ -888,42 +1061,14 @@
         });
 
       } else if (sec.type === 'sims') {
-        createTextInputGroup(container, 'sims-img', 'Image URL', simsData.imgUrl, (val) => {
+        createImageUploadGroup(container, 'sims-img', 'SIMS Banner Image', simsData.imgUrl, (val) => {
           simsData.imgUrl = val;
-          updatePreview();
-        });
-        createTextInputGroup(container, 'sims-text', 'Description', simsData.text, (val) => {
-          simsData.text = val;
-          updatePreview();
-        });
-        createTextInputGroup(container, 'sims-ig', 'Instagram Link', simsData.instagramUrl, (val) => {
-          simsData.instagramUrl = val;
-          updatePreview();
-        });
-        createTextInputGroup(container, 'sims-fb', 'Facebook Link', simsData.facebookUrl, (val) => {
-          simsData.facebookUrl = val;
           updatePreview();
         });
 
       } else if (sec.type === 'haam') {
-        createTextInputGroup(container, 'haam-img', 'Image URL', haamData.imgUrl, (val) => {
+        createImageUploadGroup(container, 'haam-img', 'HAAM Banner Image', haamData.imgUrl, (val) => {
           haamData.imgUrl = val;
-          updatePreview();
-        });
-        createTextInputGroup(container, 'haam-text', 'Description', haamData.text, (val) => {
-          haamData.text = val;
-          updatePreview();
-        });
-        createTextInputGroup(container, 'haam-join', 'Join HAAM URL', haamData.joinUrl, (val) => {
-          haamData.joinUrl = val;
-          updatePreview();
-        });
-        createTextInputGroup(container, 'haam-ig', 'Instagram Link', haamData.instagramUrl, (val) => {
-          haamData.instagramUrl = val;
-          updatePreview();
-        });
-        createTextInputGroup(container, 'haam-fb', 'Facebook Link', haamData.facebookUrl, (val) => {
-          haamData.facebookUrl = val;
           updatePreview();
         });
 
@@ -940,7 +1085,7 @@
         });
         container.appendChild(colorRow);
 
-        createTextInputGroup(container, 'avw-img', 'Image Link', artistVoicesWall.imgUrl, (val) => {
+        createImageUploadGroup(container, 'avw-img', 'Artist Voices Graphic', artistVoicesWall.imgUrl, (val) => {
           artistVoicesWall.imgUrl = val;
           updatePreview();
         });
@@ -1041,7 +1186,7 @@
           updatePreview();
         });
 
-        createTextInputGroup(container, `c-img-${sec.id}`, 'Image Link', cData.img, (val) => {
+        createImageUploadGroup(container, `c-img-${sec.id}`, 'Section Image', cData.img, (val) => {
           cData.img = val;
           updatePreview();
         });
@@ -1071,7 +1216,7 @@
           lHeader.appendChild(delLinkBtn);
           lRow.appendChild(lHeader);
 
-          createTextInputGroup(lRow, `btn-lbl-${sec.id}-${linkIdx}`, 'Button Text', link.label || 'Learn More', (val) => {
+          createTextInputGroup(lRow, `btn-lbl-${sec.id}-${linkIdx}`, 'Button Text', link.label || '', (val) => {
             link.label = val;
             updatePreview();
           });
@@ -1089,7 +1234,7 @@
         addLinkBtn.style.width = '100%';
         addLinkBtn.innerText = '🔗 + Optional Link?';
         addLinkBtn.onclick = () => {
-          cData.links.push({ label: 'Learn More', url: '' });
+          cData.links.push({ label: '', url: '' });
           buildControlsForm();
           updatePreview();
         };
@@ -1174,9 +1319,9 @@
     }
 
     function parseToDateInput(textStr) {
-      if (!textStr) return '2026-07-08';
+      if (!textStr) return '';
       const d = new Date(textStr);
-      if (isNaN(d.getTime())) return '2026-07-08';
+      if (isNaN(d.getTime())) return '';
       const year = d.getFullYear();
       const month = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
@@ -1284,8 +1429,6 @@
           </tr>
         `;
       }
-
-
 
       if (sec.type === 'atx_musicians') {
         return `
@@ -1577,7 +1720,6 @@ ${sectionsHtml}
 </html>`;
     }
 
-    // Direct, reliable iframe update using srcdoc
     function updatePreview() {
       const htmlContent = getOutputHTML();
       const iframe = document.getElementById('preview-frame');
