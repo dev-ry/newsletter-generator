@@ -10,3 +10,6 @@ functions as a content management tool and compiler—parsing a template, updati
 
 # Serverless / Local
 Does not need a remote backend or a database. Runs entirely in browser
+
+# Upload images directly from Desktop
+Images are uploaded in app and hosted in ImgBB
